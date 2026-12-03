@@ -31,4 +31,9 @@ out_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
 out_dir.mkdir(parents=True, exist_ok=True)
 out_path = out_dir / "entry.txt"
 out_path.write_text(ENTRY, encoding="utf-8")
+# Read the file back and verify byte-for-byte: a truncated or partially
+# flushed write must fail loudly, never ship silently.
+if out_path.read_bytes() != ENTRY.encode("utf-8"):
+    print("read-back mismatch: entry.txt does not match the entry", file=sys.stderr)
+    sys.exit(1)
 print(f"wrote {out_path} ({len(ENTRY)} chars)")
