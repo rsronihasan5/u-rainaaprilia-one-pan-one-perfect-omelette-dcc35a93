@@ -36,4 +36,9 @@ out_path.write_text(ENTRY, encoding="utf-8")
 if out_path.read_bytes() != ENTRY.encode("utf-8"):
     print("read-back mismatch: entry.txt does not match the entry", file=sys.stderr)
     sys.exit(1)
+# Validate the on-disk content against the gate too, not just against memory.
+written_text = out_path.read_text(encoding="utf-8")
+if not (1 <= len(written_text) <= 1000) or not written_text.strip():
+    print("read-back gate check failed", file=sys.stderr)
+    sys.exit(1)
 print(f"wrote {out_path} ({len(ENTRY)} chars)")
